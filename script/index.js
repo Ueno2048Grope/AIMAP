@@ -399,9 +399,9 @@ document.addEventListener('DOMContentLoaded', () => {
       ? `\n\n【候補スポット（質問に合わせて事前に絞り込み済み。必ずこの中から提案し、lat・lngはこの数値をそのまま使うこと。distanceFromBaseKmは基準点からの直線距離。spotsは徒歩で回る順番に並べること）】\n${JSON.stringify(candidates)}`
       : '';
 
-    const response = await fetch(SPREADSHEET_API_URL, {
+    const response = await fetch('https://aimap-ai.i-yn-0331.workers.dev', {
       method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         type: 'ai',
         system: SYSTEM_PROMPT + spotsReference,
