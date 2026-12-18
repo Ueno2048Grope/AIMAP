@@ -480,75 +480,12 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
 
-    // 3. ルートの出発点リストを作成（現在地があれば先頭に現在地を入れる）
+    // 3. カメラ移動用の地点リスト（スポット同士は線でつながない）
     const routePoints = userLocation
       ? [[userLocation.lng, userLocation.lat], ...spotCoordinates]
       : spotCoordinates;
-
-    // 2地点以上（現在地＋スポット1件、またはスポット2件以上）あれば道路ルートを描画
-    if (routePoints.length >= 2) {
-      let routeGeometry = {
-        type: 'LineString',
-        coordinates: routePoints
-      };
-
-      let routeInfoText = '';
-      try {
-        const coordString = routePoints.map(c => `${c[0]},${c[1]}`).join(';');
-        // 観光は徒歩が中心なので徒歩ルートを優先（OSRM公式デモは車専用のためFOSSGISのfootを使う）
-        const footUrl = `https://routing.openstreetmap.de/routed-foot/route/v1/foot/${coordString}?overview=full&geometries=geojson`;
-        let routeData = await (await fetch(footUrl)).json();
-        let modeLabel = '🚶 徒歩';
-        if (!(routeData.code === 'Ok' && routeData.routes && routeData.routes.length > 0)) {
-          const carUrl = `https://router.project-osrm.org/route/v1/driving/${coordString}?overview=full&geometries=geojson`;
-          routeData = await (await fetch(carUrl)).json();
-          modeLabel = '🚗 車（徒歩ルート取得失敗のため）';
-        }
-        if (routeData.code === 'Ok' && routeData.routes && routeData.routes.length > 0) {
-          const route = routeData.routes[0];
-          routeGeometry = route.geometry;
-          const km = (route.distance / 1000).toFixed(1);
-          const min = Math.max(1, Math.round(route.duration / 60));
-          routeInfoText = `${modeLabel} 約${km}km・約${min}分`;
-        }
-      } catch (err) {
-        console.warn('ルートの取得に失敗したため直線で表示します:', err);
-      }
-
-      // ルートの距離・所要時間バッジ（右下）
-      let routeInfoEl = document.getElementById('js-route-info');
-      if (!routeInfoEl) {
-        routeInfoEl = document.createElement('div');
-        routeInfoEl.id = 'js-route-info';
-        routeInfoEl.style.cssText = 'position:absolute;bottom:28px;right:16px;z-index:5;padding:8px 14px;border-radius:999px;background:rgba(17,24,39,.92);color:#fff;font-size:13px;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,.35);';
-        mapElement.appendChild(routeInfoEl);
-      }
-      routeInfoEl.textContent = routeInfoText;
-      routeInfoEl.style.display = routeInfoText ? 'block' : 'none';
-
-      map.addSource('route-source', {
-        type: 'geojson',
-        data: {
-          type: 'Feature',
-          geometry: routeGeometry
-        }
-      });
-
-      map.addLayer({
-        id: 'route-line',
-        type: 'line',
-        source: 'route-source',
-        layout: {
-          'line-join': 'round',
-          'line-cap': 'round'
-        },
-        paint: {
-          'line-color': '#e11d48',
-          'line-width': 5,
-          'line-opacity': 0.9
-        }
-      });
-    }
+    const oldBadge = document.getElementById('js-route-info');
+    if (oldBadge) oldBadge.style.display = 'none';
 
     // 4. 現在地とすべてのスポットが画面に収まるようにカメラを移動
     if (routePoints.length === 1) {
