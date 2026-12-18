@@ -1,8 +1,5 @@
 document.addEventListener('DOMContentLoaded', () => {
-  // ==========================================
-  // 🔑 ここにGoogle AI StudioのAPIキーを貼る
-  // ==========================================
-  const GEMINI_API_KEY = "ここに新しいAPIキーを貼る"; // ⚠️ 公開前に必ず再発行したキーを使うこと（旧キーは無効化推奨）
+  // AI呼び出しはGAS経由（APIキーはサイト側に置かない）
 
   // スプレッドシートのGASウェブアプリURL
   const SPREADSHEET_API_URL = "https://script.google.com/macros/s/AKfycby4NkvWgaRJ4PsI9drI16RxOZhFFuTZotSUnptbiA6Nf1T96zPw7n1KYRdNmU5CMPKp/exec";
@@ -382,13 +379,6 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   async function fetchGeminiWithMapData(userMessage) {
-    if (!GEMINI_API_KEY || GEMINI_API_KEY === "ここにAPIキーを貼る") {
-      return {
-        reply: "APIキーがまだ設定されていないみたい！script/index.js の GEMINI_API_KEY にキーを入れてね。",
-        spots: []
-      };
-    }
-
     // 現在地が取得できている場合は、AIにだけこっそり現在地座標を伝える
     const locationContext = userLocation
       ? `\n（システム補足：ユーザーの現在地は 緯度:${userLocation.lat}, 経度:${userLocation.lng} です。「ここから近い場所」などを聞かれた場合はこの座標を基準に提案してください）`
@@ -409,65 +399,25 @@ document.addEventListener('DOMContentLoaded', () => {
       ? `\n\n【候補スポット（質問に合わせて事前に絞り込み済み。必ずこの中から提案し、lat・lngはこの数値をそのまま使うこと。distanceFromBaseKmは基準点からの直線距離。spotsは徒歩で回る順番に並べること）】\n${JSON.stringify(candidates)}`
       : '';
 
-    // 優先順にモデルを並べる（503混雑時は自動で次のモデルへ切り替える）
-    const candidateModels = [
-      "gemini-3.5-flash-lite",
-      "gemini-3.5-flash",
-      "gemini-flash-latest"
-    ];
-
-    let lastError = null;
-
-    for (const model of candidateModels) {
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${GEMINI_API_KEY}`;
-
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          system_instruction: {
-            parts: [{ text: SYSTEM_PROMPT + spotsReference }]
-          },
-          contents: chatHistory,
-          generationConfig: {
-            responseMimeType: "application/json"
-          }
-        })
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-
-        if (!rawText) {
-          chatHistory.pop();
-          throw new Error("AIからの返答が空でした");
-        }
-
-        chatHistory.push({
-          role: "model",
-          parts: [{ text: rawText }]
-        });
-
-        return JSON.parse(rawText);
-      }
-
-      // 503（サーバー混雑）のときは次の予備モデルで再試行する
-      const errData = await response.json().catch(() => ({}));
-      const detail = errData.error?.message || response.statusText;
-      lastError = new Error(`${response.status} (${detail})`);
-
-      if (response.status !== 503) {
-        break; // 503以外のエラー（キー間違い等）なら即終了
-      }
-      console.warn(`${model} が混雑中のため、次のモデルに切り替えます...`);
+    const response = await fetch(SPREADSHEET_API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({
+        type: 'ai',
+        system: SYSTEM_PROMPT + spotsReference,
+        contents: chatHistory
+      })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.error) {
+      chatHistory.pop();
+      throw new Error(data.error || ('AIサーバーエラー: ' + response.status));
     }
+    const rawText = data.text;
+    if (!rawText) { chatHistory.pop(); throw new Error("AIからの返答が空でした"); }
+    chatHistory.push({ role: "model", parts: [{ text: rawText }] });
+    return JSON.parse(rawText);
 
-    // すべてのモデルで失敗した場合のみ履歴を取り消してエラー表示
-    chatHistory.pop();
-    throw lastError;
   }
 
   // 受け取ったスポット一覧をMapLibre上にプロット＆現在地からの道路ルートで繋ぐ関数
