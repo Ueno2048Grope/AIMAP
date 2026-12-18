@@ -419,11 +419,63 @@ document.addEventListener('DOMContentLoaded', () => {
     const rawText = data.text;
     if (!rawText) { chatHistory.pop(); throw new Error("AIからの返答が空でした"); }
     chatHistory.push({ role: "model", parts: [{ text: rawText }] });
-    try { return JSON.parse(rawText); } catch (e) {
+    // AIがJSONでない文章を返しても、文中のスポット名からピンを復元する
+    const spotsFromText = (text) => {
+      const found = [];
+      const seen = new Set();
+      for (const s of officialSpots) {
+        const name = (s.name || '').trim();
+        if (name.length < 3 || seen.has(name)) continue;
+        const lat = Number(s.lat), lng = Number(s.lng);
+        if (!isFinite(lat) || !isFinite(lng)) continue;
+        const at = text.indexOf(name);
+        if (at >= 0) {
+          seen.add(name);
+          found.push({ at, spot: { name, lat, lng, comment: (s.highlight || '').slice(0, 30) } });
+        }
+      }
+      return found.sort((a, b) => a.at - b.at).slice(0, 4).map((f) => f.spot);
+    };
+    const normalize = (data) => {
+      if (!data || typeof data !== 'object') return null;
+      const spots = Array.isArray(data.spots) ? data.spots : [];
+      const fixed = [];
+      const seen = new Set();
+      for (const sp of spots) {
+        const name = String(sp?.name || '').trim();
+        if (!name || seen.has(name)) continue;
+        let lat = Number(sp.lat), lng = Number(sp.lng);
+        if (!isFinite(lat) || !isFinite(lng)) {
+          const hit = officialSpots.find((s) => (s.name || '').trim() === name);
+          if (!hit) continue;
+          lat = Number(hit.lat); lng = Number(hit.lng);
+          if (!isFinite(lat) || !isFinite(lng)) continue;
+        }
+        seen.add(name);
+        fixed.push({ name, lat, lng, comment: String(sp.comment || '').slice(0, 30) });
+        if (fixed.length >= 4) break;
+      }
+      return { reply: String(data.reply || '').slice(0, 800), spots: fixed };
+    };
+    try {
+      const parsed = normalize(JSON.parse(rawText));
+      if (parsed && parsed.reply) {
+        if (!parsed.spots.length) parsed.spots = spotsFromText(parsed.reply);
+        return parsed;
+      }
+    } catch (e) {
       const m = rawText.match(/\{[\s\S]*\}/);
-      if (m) { try { return JSON.parse(m[0]); } catch (e2) {} }
-      return { reply: rawText.slice(0, 300), spots: [] };
+      if (m) {
+        try {
+          const parsed = normalize(JSON.parse(m[0]));
+          if (parsed && parsed.reply) {
+            if (!parsed.spots.length) parsed.spots = spotsFromText(parsed.reply);
+            return parsed;
+          }
+        } catch (e2) {}
+      }
     }
+    return { reply: rawText.slice(0, 800), spots: spotsFromText(rawText) };
 
   }
 
