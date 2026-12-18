@@ -25,7 +25,7 @@ export default {
           body: JSON.stringify({
             system_instruction: { parts: [{ text: data.system || '' }] },
             contents: data.contents || [],
-            generationConfig: { responseMimeType: 'application/json' }
+            generationConfig: { responseMimeType: 'application/json', thinkingConfig: { thinkingBudget: 0 }, maxOutputTokens: 600 }
           })
         }
       );
