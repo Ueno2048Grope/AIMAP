@@ -243,7 +243,7 @@ document.addEventListener('DOMContentLoaded', () => {
 必ず以下のJSON形式のみで回答してください。マークダウンの装飾（\`\`\`json など）は不要です。
 
 {
-  "reply": "チャット画面に表示する返答文（150〜220文字程度、改行あり）",
+  "reply": "チャット画面に表示する返答文（100〜150文字程度、改行あり）",
   "spots": [
     {
       "name": "スポット名（例：伊賀上野城）",
@@ -288,7 +288,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
   // 全件をAIに渡す代わりに、質問との関連度＋距離で候補を絞る（精度・速度・トークン対策）
-  function selectCandidateSpots(userMessage, limit = 24) {
+  function selectCandidateSpots(userMessage, limit = 12) {
     const withCoords = officialSpots.filter(
       (s) => typeof s.lat === 'number' && typeof s.lng === 'number' && !isNaN(s.lat) && !isNaN(s.lng)
     );
@@ -306,7 +306,7 @@ document.addEventListener('DOMContentLoaded', () => {
       name: s.name,
       category: s.category || '',
       address: s.address || '',
-      highlight: s.highlight || '',
+      highlight: (s.highlight || '').slice(0, 60),
       lat: s.lat,
       lng: s.lng,
       distanceFromBaseKm: Math.round(distanceKm(s) * 10) / 10
@@ -389,8 +389,8 @@ document.addEventListener('DOMContentLoaded', () => {
       parts: [{ text: userMessage + locationContext }]
     });
 
-    if (chatHistory.length > 20) {
-      chatHistory = chatHistory.slice(chatHistory.length - 20);
+    if (chatHistory.length > 8) {
+      chatHistory = chatHistory.slice(chatHistory.length - 8);
     }
 
     // 全件ではなく、質問に関連する候補だけをプロンプトに組み込む
