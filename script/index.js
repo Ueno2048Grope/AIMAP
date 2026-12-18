@@ -419,7 +419,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const rawText = data.text;
     if (!rawText) { chatHistory.pop(); throw new Error("AIからの返答が空でした"); }
     chatHistory.push({ role: "model", parts: [{ text: rawText }] });
-    return JSON.parse(rawText);
+    try { return JSON.parse(rawText); } catch (e) {
+      const m = rawText.match(/\{[\s\S]*\}/);
+      if (m) { try { return JSON.parse(m[0]); } catch (e2) {} }
+      return { reply: rawText.slice(0, 300), spots: [] };
+    }
 
   }
 
