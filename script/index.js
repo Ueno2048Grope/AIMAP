@@ -2,7 +2,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ==========================================
   // 🔑 ここにGoogle AI StudioのAPIキーを貼る
   // ==========================================
-  const GEMINI_API_KEY = "";
+  const GEMINI_API_KEY = "ここに新しいAPIキーを貼る"; // ⚠️ 公開前に必ず再発行したキーを使うこと（旧キーは無効化推奨）
 
   // スプレッドシートのGASウェブアプリURL
   const SPREADSHEET_API_URL = "https://script.google.com/macros/s/AKfycby4NkvWgaRJ4PsI9drI16RxOZhFFuTZotSUnptbiA6Nf1T96zPw7n1KYRdNmU5CMPKp/exec";
@@ -68,6 +68,14 @@ document.addEventListener('DOMContentLoaded', () => {
             tileSize: 256,
             attribution: 'Tiles &copy; Esri &mdash; Source: Esri, Maxar, Earthstar Geographics'
           },
+          'osm-standard': {
+            type: 'raster',
+            tiles: [
+              'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+            ],
+            tileSize: 256,
+            attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+          },
           'osm-labels': {
             type: 'raster',
             tiles: [
@@ -78,14 +86,21 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         layers: [
           {
+            id: 'osm-layer',
+            type: 'raster',
+            source: 'osm-standard'
+          },
+          {
             id: 'satellite-layer',
             type: 'raster',
-            source: 'esri-satellite'
+            source: 'esri-satellite',
+            layout: { visibility: 'none' }
           },
           {
             id: 'labels-layer',
             type: 'raster',
-            source: 'osm-labels'
+            source: 'osm-labels',
+            layout: { visibility: 'none' }
           }
         ]
       },
@@ -96,6 +111,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // 右上にズーム・回転コントロールを追加
     map.addControl(new maplibregl.NavigationControl(), 'top-right');
+
+    // 通常地図 ⇄ 航空写真 の切替ボタン
+    const layerToggleBtn = document.createElement('button');
+    layerToggleBtn.type = 'button';
+    layerToggleBtn.textContent = '🛰 航空写真';
+    layerToggleBtn.style.cssText = 'position:absolute;top:150px;right:16px;z-index:5;padding:8px 12px;border:none;border-radius:999px;background:#111827;color:#fff;font-size:12px;font-weight:bold;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.35);';
+    let satelliteOn = false;
+    layerToggleBtn.addEventListener('click', () => {
+      satelliteOn = !satelliteOn;
+      map.setLayoutProperty('osm-layer', 'visibility', satelliteOn ? 'none' : 'visible');
+      map.setLayoutProperty('satellite-layer', 'visibility', satelliteOn ? 'visible' : 'none');
+      map.setLayoutProperty('labels-layer', 'visibility', satelliteOn ? 'visible' : 'none');
+      layerToggleBtn.textContent = satelliteOn ? '🗺 通常地図' : '🛰 航空写真';
+    });
+    mapElement.appendChild(layerToggleBtn);
 
     // 地図の読み込み完了後に「伊賀市の境界線（シルエット）」と「URL指定スポット」を描画
     map.on('load', async () => {
@@ -259,6 +289,98 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+
+  // 全件をAIに渡す代わりに、質問との関連度＋距離で候補を絞る（精度・速度・トークン対策）
+  function selectCandidateSpots(userMessage, limit = 24) {
+    const withCoords = officialSpots.filter(
+      (s) => typeof s.lat === 'number' && typeof s.lng === 'number' && !isNaN(s.lat) && !isNaN(s.lng)
+    );
+    // 基準点：現在地があれば現在地、なければ上野公園付近
+    const base = userLocation || { lat: 34.7695, lng: 136.1275 };
+    const distanceKm = (s) => {
+      const R = 6371;
+      const dLat = (s.lat - base.lat) * Math.PI / 180;
+      const dLng = (s.lng - base.lng) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) ** 2 +
+        Math.cos(base.lat * Math.PI / 180) * Math.cos(s.lat * Math.PI / 180) * Math.sin(dLng / 2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    };
+    const slim = (s) => ({
+      name: s.name,
+      category: s.category || '',
+      address: s.address || '',
+      highlight: s.highlight || '',
+      lat: s.lat,
+      lng: s.lng,
+      distanceFromBaseKm: Math.round(distanceKm(s) * 10) / 10
+    });
+    if (withCoords.length <= limit) return withCoords.map(slim);
+
+    // 直近の会話も文脈として使う（「さっきの近くで」等に対応）
+    const context = [userMessage,
+      ...chatHistory.filter((m) => m.role === 'user').slice(-3).map((m) => m.parts?.[0]?.text || '')
+    ].join(' ');
+
+    // 質問の言い回し → データ側で探す語
+    const synonyms = {
+      'ランチ': ['グルメ', '飲食', 'レストラン', '食堂', 'カフェ'],
+      'ご飯': ['グルメ', '飲食', 'レストラン', '食堂'],
+      '食べ': ['グルメ', '飲食', 'レストラン', '食堂', 'カフェ'],
+      'カフェ': ['カフェ', '喫茶', 'スイーツ'],
+      '甘い': ['スイーツ', 'カフェ', '和菓子'],
+      'スイーツ': ['スイーツ', 'カフェ', '和菓子'],
+      '忍者': ['忍者'],
+      '城': ['城', '観光'],
+      '歴史': ['歴史', '史跡', '観光', '博物館'],
+      'お土産': ['土産', 'ショップ', '買い物'],
+      '買い物': ['ショップ', '土産', '買い物'],
+      '温泉': ['温泉'],
+      '自然': ['自然', '公園'],
+      '写真': ['観光', '景色', '公園'],
+      '雨': ['博物館', '屋内', '観光'],
+      '子供': ['公園', '体験', '博物館'],
+      '子ども': ['公園', '体験', '博物館']
+    };
+    const terms = new Set();
+    for (const [key, words] of Object.entries(synonyms)) {
+      if (context.includes(key)) words.forEach((w) => terms.add(w));
+    }
+    // カテゴリ名そのものが質問に出てきたら拾う
+    [...new Set(withCoords.map((s) => s.category).filter(Boolean))]
+      .forEach((cat) => { if (context.includes(cat)) terms.add(cat); });
+
+    const nearWanted = /近く|近い|歩いて|徒歩|すぐ/.test(context);
+    const scored = withCoords.map((s) => {
+      let score = 0;
+      for (const t of terms) {
+        if ((s.name || '').includes(t)) score += 10;
+        if ((s.category || '').includes(t)) score += 6;
+        if ((s.highlight || '').includes(t)) score += 4;
+        if ((s.address || '').includes(t)) score += 2;
+      }
+      const d = distanceKm(s);
+      // 近さのボーナス（「近く」と言われたら強めに）
+      score += Math.max(0, (nearWanted ? 12 : 6) - d * (nearWanted ? 2 : 1));
+      return { spot: s, score };
+    }).sort((a, b) => b.score - a.score);
+
+    // 同カテゴリばかりにならないよう、まず1カテゴリ最大8件で拾い、残りを補充
+    const picked = [];
+    const perCategory = {};
+    for (const { spot } of scored) {
+      if (picked.length >= limit) break;
+      const cat = spot.category || 'その他';
+      if ((perCategory[cat] || 0) >= 8) continue;
+      perCategory[cat] = (perCategory[cat] || 0) + 1;
+      picked.push(spot);
+    }
+    for (const { spot } of scored) {
+      if (picked.length >= limit) break;
+      if (!picked.includes(spot)) picked.push(spot);
+    }
+    return picked.map(slim);
+  }
+
   async function fetchGeminiWithMapData(userMessage) {
     if (!GEMINI_API_KEY || GEMINI_API_KEY === "ここにAPIキーを貼る") {
       return {
@@ -281,9 +403,10 @@ document.addEventListener('DOMContentLoaded', () => {
       chatHistory = chatHistory.slice(chatHistory.length - 20);
     }
 
-    // スプレッドシートのお店データがあればプロンプトに組み込む
-    const spotsReference = officialSpots.length > 0
-      ? `\n\n【公式スポットデータベース（最優先でここから提案し、lat・lngは必ずこの数値をそのまま使うこと）】\n${JSON.stringify(officialSpots)}`
+    // 全件ではなく、質問に関連する候補だけをプロンプトに組み込む
+    const candidates = selectCandidateSpots(userMessage);
+    const spotsReference = candidates.length > 0
+      ? `\n\n【候補スポット（質問に合わせて事前に絞り込み済み。必ずこの中から提案し、lat・lngはこの数値をそのまま使うこと。distanceFromBaseKmは基準点からの直線距離。spotsは徒歩で回る順番に並べること）】\n${JSON.stringify(candidates)}`
       : '';
 
     // 優先順にモデルを並べる（503混雑時は自動で次のモデルへ切り替える）
@@ -419,18 +542,39 @@ document.addEventListener('DOMContentLoaded', () => {
         coordinates: routePoints
       };
 
+      let routeInfoText = '';
       try {
         const coordString = routePoints.map(c => `${c[0]},${c[1]}`).join(';');
-        const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${coordString}?overview=full&geometries=geojson`;
-        const res = await fetch(osrmUrl);
-        const routeData = await res.json();
-
+        // 観光は徒歩が中心なので徒歩ルートを優先（OSRM公式デモは車専用のためFOSSGISのfootを使う）
+        const footUrl = `https://routing.openstreetmap.de/routed-foot/route/v1/foot/${coordString}?overview=full&geometries=geojson`;
+        let routeData = await (await fetch(footUrl)).json();
+        let modeLabel = '🚶 徒歩';
+        if (!(routeData.code === 'Ok' && routeData.routes && routeData.routes.length > 0)) {
+          const carUrl = `https://router.project-osrm.org/route/v1/driving/${coordString}?overview=full&geometries=geojson`;
+          routeData = await (await fetch(carUrl)).json();
+          modeLabel = '🚗 車（徒歩ルート取得失敗のため）';
+        }
         if (routeData.code === 'Ok' && routeData.routes && routeData.routes.length > 0) {
-          routeGeometry = routeData.routes[0].geometry;
+          const route = routeData.routes[0];
+          routeGeometry = route.geometry;
+          const km = (route.distance / 1000).toFixed(1);
+          const min = Math.max(1, Math.round(route.duration / 60));
+          routeInfoText = `${modeLabel} 約${km}km・約${min}分`;
         }
       } catch (err) {
-        console.warn('道路ルートの取得に失敗したため直線で表示します:', err);
+        console.warn('ルートの取得に失敗したため直線で表示します:', err);
       }
+
+      // ルートの距離・所要時間バッジ（右下）
+      let routeInfoEl = document.getElementById('js-route-info');
+      if (!routeInfoEl) {
+        routeInfoEl = document.createElement('div');
+        routeInfoEl.id = 'js-route-info';
+        routeInfoEl.style.cssText = 'position:absolute;bottom:28px;right:16px;z-index:5;padding:8px 14px;border-radius:999px;background:rgba(17,24,39,.92);color:#fff;font-size:13px;font-weight:bold;box-shadow:0 4px 14px rgba(0,0,0,.35);';
+        mapElement.appendChild(routeInfoEl);
+      }
+      routeInfoEl.textContent = routeInfoText;
+      routeInfoEl.style.display = routeInfoText ? 'block' : 'none';
 
       map.addSource('route-source', {
         type: 'geojson',
