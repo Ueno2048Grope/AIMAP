@@ -505,7 +505,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     spots.forEach((spot, index) => {
       const lat = Number(spot.lat), lng = Number(spot.lng);
-      if (!isNaN(lat) && !isNaN(lng)) {
+      if (!isNaN(lat) && !isNaN(lng) && lat > 30 && lat < 46 && lng > 129 && lng < 146) {
         const lngLat = [lng, lat];
         spotCoordinates.push(lngLat);
         bounds.extend(lngLat);
