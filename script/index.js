@@ -272,7 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const loadingMsg = addMessage('文脈を踏まえて考え中...', 'bot');
 
       try {
-        wantsRoute = /ルート|道順|行き方|回り方|巡|順番|コース|どう行|道のり/.test(userText);
+        wantsRoute = /ルート|道順|行き方|回り方|巡|順番|コース|どう行|道のり|歩|回る|まわる|プラン|モデル|半日|一日|1日/.test(userText);
         const aiData = await fetchGeminiWithMapData(userText);
         loadingMsg.innerHTML = formatText(aiData.reply);
 
@@ -509,6 +509,12 @@ document.addEventListener('DOMContentLoaded', () => {
           }
         }
       } catch (err) { console.warn('ルート取得失敗:', err); }
+      if (!map.getSource('route-source')) {
+        map.addSource('route-source', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: routePoints } } });
+        map.addLayer({ id: 'route-line', type: 'line', source: 'route-source',
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: { 'line-color': '#e11d48', 'line-width': 4, 'line-opacity': 0.7, 'line-dasharray': [2, 2] } });
+      }
     }
 
     // 4. 現在地とすべてのスポットが画面に収まるようにカメラを移動
