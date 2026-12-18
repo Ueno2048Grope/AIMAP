@@ -448,8 +448,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     spots.forEach((spot, index) => {
-      if (typeof spot.lat === 'number' && typeof spot.lng === 'number') {
-        const lngLat = [spot.lng, spot.lat];
+      const lat = Number(spot.lat), lng = Number(spot.lng);
+      if (!isNaN(lat) && !isNaN(lng)) {
+        const lngLat = [lng, lat];
         spotCoordinates.push(lngLat);
         bounds.extend(lngLat);
 
