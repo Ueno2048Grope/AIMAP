@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>COLUMN - イガナビ</title>
+  <meta name="description" content="伊賀市の高校生が厳選したおすすめスポット・グルメ・カフェのコラム一覧ページです。">
+  <link rel="icon" href="img/fabicon.jpg" type="image/x-icon">
+  <!-- モダンフォント (Inter & Noto Sans JP) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/column.css">
+  <script src="script/column.js" defer></script>
+</head>
+<body>
+  <!-- 上部バー（index.htmlと完全共通の黒帯＋中央アプリ名＋右端ハンバーガー） -->
+  <header class="header">
+    <a href="index.html" class="header-title">イガナビ</a>
+
+    <button class="hamburger" id="js-hamburger" aria-label="メニューを開く">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <!-- スライドメニュー（リンク先をすべて小文字に統一） -->
+  <nav class="nav-menu" id="js-nav">
+    <ul class="nav-list">
+      <li><a href="index.html">HOME</a></li>
+      <li><a href="search.html">SEARCH</a></li>
+      <li><a href="column.html" class="is-current">COLUMN</a></li>
+      <li><a href="about.html">ABOUT</a></li>
+    </ul>
+  </nav>
+
+  <!-- 背景暗転オーバーレイ -->
+  <div class="overlay" id="js-overlay"></div>
+
+  <!-- メインコンテンツ -->
+  <main class="column-container">
+    <section class="column-header">
+      <div class="column-badge-group">
+        <span class="status-dot"></span>
+        <span class="column-en">LOCAL SPOT ARCHIVE</span>
+      </div>
+      <h2 class="column-title">IGA COLUMN</h2>
+      <p class="column-subtitle">地元高校生が実際に歩いて見つけた、伊賀の推しスポット＆グルメデータベース。</p>
+    </section>
+
+    <!-- カテゴリフィルター（スプレッドシートのB列から自動生成） -->
+    <div class="filter-bar" id="js-filter-bar">
+      <button class="filter-btn is-active" data-category="all">ALL</button>
+    </div>
+
+    <!-- スポットカード一覧 -->
+    <div class="spot-grid" id="js-column-list">
+      <p class="loading-text">データを読み込み中...</p>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,303 @@
+@charset "UTF-8";
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg-black: #09090b;
+  --bg-surface: #141417;
+  --text-white: #f4f4f5;
+  --text-muted: #71717a;
+  --accent-red: #e11d48;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --header-height: 48px;
+  --font-family: 'Inter', 'Noto Sans JP', sans-serif;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  background-color: var(--bg-black);
+  color: var(--text-white);
+  font-family: var(--font-family);
+}
+
+/* 共通ヘッダー・メニュー */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--header-height);
+  background-color: rgba(9, 9, 11, 0.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0 16px;
+  z-index: 100;
+}
+
+.header-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 1.1rem;
+  font-weight: bold;
+  letter-spacing: 0.1em;
+  color: var(--text-white);
+  text-decoration: none;
+}
+
+.hamburger {
+  background: none;
+  border: none;
+  cursor: pointer;
+  width: 28px;
+  height: 20px;
+  position: relative;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0;
+}
+
+.hamburger span {
+  display: block;
+  width: 100%;
+  height: 3px;
+  background-color: var(--text-white);
+  transition: 0.3s ease;
+}
+
+.hamburger.is-active span { background-color: var(--accent-red); }
+.hamburger.is-active span:nth-child(1) { transform: translateY(8.5px) rotate(45deg); }
+.hamburger.is-active span:nth-child(2) { opacity: 0; }
+.hamburger.is-active span:nth-child(3) { transform: translateY(-8.5px) rotate(-45deg); }
+
+.nav-menu {
+  position: fixed;
+  top: 0;
+  right: -280px;
+  width: 280px;
+  height: 100vh;
+  background-color: var(--bg-black);
+  border-left: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  transition: right 0.3s ease;
+  z-index: 110;
+}
+
+.nav-menu.is-active { right: 0; }
+
+.nav-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  text-align: center;
+}
+
+.nav-list li { margin: 28px 0; }
+.nav-list li a {
+  color: var(--text-white);
+  text-decoration: none;
+  font-size: 1.6rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+}
+.nav-list li a:hover { color: var(--accent-red); }
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease;
+  z-index: 95;
+}
+.overlay.is-active { opacity: 1; visibility: visible; }
+
+/* メインコンテナ */
+.spot-detail-container {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: calc(var(--header-height) + 32px) 20px 80px;
+}
+
+.back-link {
+  display: inline-block;
+  margin-bottom: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #a1a1aa;
+  text-decoration: none;
+}
+.back-link:hover { color: var(--text-white); }
+
+/* 店舗詳細カード */
+.detail-card {
+  background: linear-gradient(180deg, #16161a 0%, #111114 100%);
+  border: 1px solid var(--border-subtle);
+  border-radius: 24px;
+  padding: 32px 28px;
+  margin-bottom: 36px;
+}
+
+.detail-category {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent-red);
+  background-color: rgba(225, 29, 72, 0.12);
+  border: 1px solid rgba(225, 29, 72, 0.28);
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
+.detail-title {
+  margin: 0 0 16px;
+  font-size: clamp(1.6rem, 4vw, 2.2rem);
+  font-weight: 900;
+  letter-spacing: 0.03em;
+}
+
+.detail-highlight {
+  font-size: 0.96rem;
+  line-height: 1.8;
+  color: #e4e4e7;
+  margin: 0 0 24px;
+  padding: 18px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 14px;
+  border: 1px solid var(--border-subtle);
+}
+
+.detail-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: #a1a1aa;
+  margin-bottom: 24px;
+}
+
+.detail-map-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 24px;
+  background-color: var(--accent-red);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 999px;
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+.detail-map-btn:hover { opacity: 0.9; transform: translateY(-2px); }
+
+/* 口コミセクション */
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  background-color: var(--accent-red);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--accent-red);
+}
+
+.section-head h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.review-form {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.review-form input,
+.review-form select,
+.review-form textarea {
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  padding: 10px 12px;
+  color: var(--text-white);
+  font-family: var(--font-family);
+  font-size: 0.85rem;
+  outline: none;
+}
+
+.review-form input { flex: 1; min-width: 180px; }
+.review-form select option { background-color: #141417; color: #f4f4f5; }
+
+.submit-review-btn {
+  align-self: flex-end;
+  padding: 10px 20px;
+  background-color: var(--text-white);
+  color: var(--bg-black);
+  border: none;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.84rem;
+  cursor: pointer;
+}
+.submit-review-btn:hover { background-color: var(--accent-red); color: #ffffff; }
+
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.review-item {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 18px;
+}
+
+.review-item-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 0.82rem;
+}
+
+.review-author { font-weight: 700; color: var(--text-white); }
+.review-stars { color: #fbbf24; letter-spacing: 0.08em; }
+.review-body { margin: 0; font-size: 0.88rem; line-height: 1.6; color: #d4d4d8; }

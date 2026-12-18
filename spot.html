@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>スポット詳細 - イガナビ</title>
+  <link rel="icon" href="img/fabicon.jpg" type="image/x-icon">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/spot.css">
+  <script src="script/spot.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <a href="index.html" class="header-title">イガナビ</a>
+
+    <button class="hamburger" id="js-hamburger" aria-label="メニューを開く">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <nav class="nav-menu" id="js-nav">
+    <ul class="nav-list">
+      <li><a href="index.html">HOME</a></li>
+      <li><a href="search.html">SEARCH</a></li>
+      <li><a href="column.html">COLUMN</a></li>
+      <li><a href="about.html">ABOUT</a></li>
+    </ul>
+  </nav>
+  <div class="overlay" id="js-overlay"></div>
+
+  <main class="spot-detail-container">
+    <a href="column.html" class="back-link">← COLUMN一覧へ戻る</a>
+
+    <!-- 店舗メイン情報（JSで自動描画） -->
+    <article class="detail-card" id="js-spot-detail">
+      <p class="loading-text">店舗情報を読み込み中...</p>
+    </article>
+
+    <!-- 口コミ・レビューセクション -->
+    <section class="review-section">
+      <div class="section-head">
+        <span class="status-dot"></span>
+        <h2>LOCAL REVIEWS / みんなの口コミ</h2>
+      </div>
+
+      <!-- 口コミ投稿フォーム -->
+      <form class="review-form" id="js-review-form">
+        <div class="form-row">
+          <input type="text" id="js-reviewer-name" placeholder="ニックネーム（例：伊賀高2年）" required>
+          <select id="js-review-rating">
+            <option value="5">★★★★★（最高！）</option>
+            <option value="4">★★★★☆（おすすめ）</option>
+            <option value="3">★★★☆☆（ふつう）</option>
+          </select>
+        </div>
+        <textarea id="js-review-text" rows="3" placeholder="おすすめメニューや雰囲気、混雑状況などをシェアしよう！" required></textarea>
+        <button type="submit" class="submit-review-btn">口コミを投稿する</button>
+      </form>
+
+      <!-- 口コミ一覧 -->
+      <div class="review-list" id="js-review-list"></div>
+    </section>
+  </main>
+</body>
+</html>

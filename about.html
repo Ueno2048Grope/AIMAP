@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ABOUT - イガナビ</title>
+  <meta name="description" content="伊賀市の高校生が手掛ける観光用AIマップアプリ「イガナビ」のコンセプトと使い方ガイドです。">
+  <link rel="icon" href="img/fabicon.jpg" type="image/x-icon">
+  <!-- モダンフォント (Inter & Noto Sans JP) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/about.css">
+  <script src="script/about.js" defer></script>
+</head>
+<body>
+  <!-- 上部バー（index.html / column.html と完全共通） -->
+  <header class="header">
+    <a href="index.html" class="header-title">イガナビ</a>
+
+    <button class="hamburger" id="js-hamburger" aria-label="メニューを開く">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <!-- スライドメニュー -->
+  <nav class="nav-menu" id="js-nav">
+    <ul class="nav-list">
+      <li><a href="index.html">HOME</a></li>
+      <li><a href="search.html">SEARCH</a></li>
+      <li><a href="column.html">COLUMN</a></li>
+      <li><a href="about.html" class="is-current">ABOUT</a></li>
+    </ul>
+  </nav>
+
+  <!-- 背景暗転オーバーレイ -->
+  <div class="overlay" id="js-overlay"></div>
+
+  <!-- メインコンテンツ -->
+  <main class="about-container">
+    <!-- 1. ヒーロー / コンセプト -->
+    <section class="about-hero">
+      <div class="badge-group">
+        <span class="status-dot"></span>
+        <span class="section-en">ABOUT PROJECT</span>
+      </div>
+      <h1 class="about-title">地元のリアルを、<br>AIと航空写真マップで巡る。</h1>
+      <p class="about-lead">
+        「イガナビ」は、三重県伊賀市の地元高校生がプロデュースした観光・街歩きガイドアプリです。<br>
+        観光パンフレットだけでは見つからない放課後の定番グルメや穴場カフェを、最新AIと航空写真マップで直感的に案内します。
+      </p>
+      <div class="hero-actions">
+        <a href="index.html" class="btn-primary">AI観光マップを開く</a>
+        <a href="column.html" class="btn-secondary">スポット一覧を見る</a>
+      </div>
+    </section>
+
+    <!-- 2. イガナビでできること（4ステップガイド） -->
+    <section class="about-section">
+      <div class="section-header">
+        <span class="section-en">HOW TO USE</span>
+        <h2>イガナビの使い方</h2>
+      </div>
+
+      <div class="guide-grid">
+        <article class="guide-card">
+          <span class="step-num">01</span>
+          <h3>AIチャットに気分を伝える</h3>
+          <p>
+            トップページのチャット窓に「伊賀上野城の近くでランチ」「2時間で回れる食べ歩きルート」のように話しかけるだけ。会話の流れを記憶して最適なコースを提案します。
+          </p>
+        </article>
+
+        <article class="guide-card">
+          <span class="step-num">02</span>
+          <h3>現在地からの道路ルートを確認</h3>
+          <p>
+            位置情報をオンにすると、航空写真マップ上にあなたの現在地（青いマーカー）とおすすめスポットのピンが表示され、実際の道路に沿った道順が赤いラインで繋がります。
+          </p>
+        </article>
+
+        <article class="guide-card">
+          <span class="step-num">03</span>
+          <h3>COLUMNから推し店を探す</h3>
+          <p>
+            グルメ・カフェ・観光などのカテゴリ別にスポットを一覧表示。気になったお店の「マップで見る」を押せば、そのまま地図とルート案内へ切り替わります。
+          </p>
+        </article>
+
+        <article class="guide-card">
+          <span class="step-num">04</span>
+          <h3>みんなのリアルな口コミを共有</h3>
+          <p>
+            各スポットの専用ページでは、実際に訪れた人の星評価や感想をチェックできます。あなたが発見したおすすめポイントもその場で投稿してシェアできます。
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3. よくある質問（FAQ） -->
+    <section class="about-section">
+      <div class="section-header">
+        <span class="section-en">FAQ</span>
+        <h2>よくある質問</h2>
+      </div>
+
+      <div class="faq-list">
+        <div class="faq-item">
+          <h3>Q. 利用料金や会員登録は必要ですか？</h3>
+          <p>すべて無料で、登録不要ですぐに使えます。スマートフォン・パソコンのブラウザからそのままアクセスしてください。</p>
+        </div>
+
+        <div class="faq-item">
+          <h3>Q. 現在地が表示されない場合はどうすればいいですか？</h3>
+          <p>ブラウザの位置情報アクセスがオフになっている可能性があります。端末やブラウザの設定で位置情報の利用を許可してからページを再読み込みしてください。</p>
+        </div>
+
+        <div class="faq-item">
+          <h3>Q. スポット情報はどのように更新されていますか？</h3>
+          <p>地元高校生スタッフが調査した専用データベース（スプレッドシート）とリアルタイムで連動しており、新しいお店や見どころが随時追加されます。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- フッター -->
+    <footer class="about-footer">
+      <p>&copy; イガナビ Project - Produced by Iga High School Students</p>
+    </footer>
+  </main>
+</body>
+</html>

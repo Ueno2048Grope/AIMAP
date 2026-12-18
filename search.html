@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SEARCH - イガナビ</title>
+  <meta name="description" content="伊賀市の観光スポット・グルメ・カフェをキーワードやカテゴリ、現在地からの距離で検索できるページです。">
+  <link rel="icon" href="img/fabicon.jpg" type="image/x-icon">
+  <!-- モダンフォント (Inter & Noto Sans JP) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="css/search.css">
+  <script src="script/search.js" defer></script>
+</head>
+<body>
+  <!-- 上部バー（全ページ共通） -->
+  <header class="header">
+    <a href="index.html" class="header-title">イガナビ</a>
+
+    <button class="hamburger" id="js-hamburger" aria-label="メニューを開く">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <!-- スライドメニュー -->
+  <nav class="nav-menu" id="js-nav">
+    <ul class="nav-list">
+      <li><a href="index.html">HOME</a></li>
+      <li><a href="search.html" class="is-current">SEARCH</a></li>
+      <li><a href="column.html">COLUMN</a></li>
+      <li><a href="about.html">ABOUT</a></li>
+    </ul>
+  </nav>
+
+  <!-- 背景暗転オーバーレイ -->
+  <div class="overlay" id="js-overlay"></div>
+
+  <!-- メインコンテンツ -->
+  <main class="search-container">
+    <section class="search-header">
+      <div class="badge-group">
+        <span class="status-dot"></span>
+        <span class="section-en">SPOT &amp; GOURMET SEARCH</span>
+      </div>
+      <h1 class="search-title">SEARCH SPOTS</h1>
+      <p class="search-subtitle">店名・キーワード・カテゴリや現在地からの距離で、伊賀のおすすめスポットを絞り込めます。</p>
+    </section>
+
+    <!-- 検索＆絞り込みパネル -->
+    <section class="search-panel">
+      <div class="search-input-wrap">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="js-search-input" placeholder="キーワードを入力（例：伊賀牛、カフェ、城、ランチ...）" autocomplete="off">
+        <button type="button" id="js-clear-btn" class="clear-btn" aria-label="クリア" hidden>×</button>
+      </div>
+
+      <div class="search-controls">
+        <!-- カテゴリ絞り込み -->
+        <div class="control-group">
+          <label for="js-category-select">カテゴリ</label>
+          <select id="js-category-select">
+            <option value="all">すべて</option>
+          </select>
+        </div>
+
+        <!-- 並び替え -->
+        <div class="control-group">
+          <label for="js-sort-select">並び替え</label>
+          <select id="js-sort-select">
+            <option value="default">登録順</option>
+            <option value="distance">現在地から近い順</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- 検索結果ステータス -->
+    <div class="result-meta">
+      <p id="js-result-count">データを読み込み中...</p>
+      <p id="js-location-status" class="location-status"></p>
+    </div>
+
+    <!-- 検索結果カード一覧 -->
+    <div class="spot-grid" id="js-search-results">
+      <p class="loading-text">スポットデータを読み込み中...</p>
+    </div>
+  </main>
+</body>
+</html>

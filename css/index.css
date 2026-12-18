@@ -1,0 +1,428 @@
+/* ==========================================
+   1. リセット & 変数
+   ========================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+:root {
+  --bg-black: #09090b;        /* 深みのあるリッチブラック */
+  --bg-surface: #141417;      /* カード・吹き出しのベース */
+  --bg-map: #4d4d4d;
+  --text-white: #f4f4f5;      /* 目に優しいオフホワイト */
+  --text-muted: #71717a;      /* 洗練されたスレートグレー */
+  --accent-red: #e11d48;      /* 彩度を抑えたモダンなクリムゾン */
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --header-height: 48px;
+  --font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden; /* アプリ風にするため画面全体のスクロールを禁止 */
+  background-color: var(--bg-map);
+  color: var(--text-white);
+  font-family: var(--font-family);
+}
+
+/* ==========================================
+   2. 上部黒帯ヘッダー
+   ========================================== */
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: var(--header-height);
+  background-color: var(--bg-black);
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 0 16px;
+  z-index: 100;
+}
+
+.header-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: bold;
+  letter-spacing: 0.1em;
+  color: var(--text-white);
+}
+
+/* ==========================================
+   3. ハンバーガーボタン
+   ========================================== */
+.hamburger {
+  background: none;
+  border: none;
+  cursor: pointer;
+  width: 28px;
+  height: 20px;
+  position: relative;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 0;
+}
+
+.hamburger span {
+  display: block;
+  width: 100%;
+  height: 3px;
+  background-color: var(--text-white);
+  transition: transform 0.3s ease, opacity 0.3s ease, background-color 0.3s ease;
+}
+
+.hamburger.is-active span {
+  background-color: var(--accent-red);
+}
+.hamburger.is-active span:nth-child(1) {
+  transform: translateY(8.5px) rotate(45deg);
+}
+.hamburger.is-active span:nth-child(2) {
+  opacity: 0;
+}
+.hamburger.is-active span:nth-child(3) {
+  transform: translateY(-8.5px) rotate(-45deg);
+}
+
+/* ==========================================
+   4. 右側スライドメニュー（添付1枚目の再現）
+   ========================================== */
+.nav-menu {
+  position: fixed;
+  top: 0;
+  right: -280px;
+  width: 280px;
+  height: 100vh;
+  background-color: var(--bg-black);
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* メニュー項目を縦方向の中央に配置 */
+  align-items: center;     /* メニュー項目を横方向の中央に配置 */
+  transition: right 0.3s ease;
+  z-index: 110;
+}
+
+.nav-menu.is-active {
+  right: 0;
+}
+
+.nav-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  width: 100%;
+  text-align: center;
+}
+
+.nav-list li {
+  margin: 28px 0; /* 添付画像のようなゆったりした縦間隔 */
+}
+
+.nav-list li a {
+  color: var(--text-white);
+  text-decoration: none;
+  font-size: 1.6rem;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  transition: color 0.2s ease;
+}
+
+.nav-list li a:hover {
+  color: var(--accent-red);
+}
+
+/* オーバーレイ */
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.45);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.3s ease;
+  z-index: 95;
+}
+
+.overlay.is-active {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* ==========================================
+   5. フルスクリーンMAP ＆ 左側チャットパネル
+   ========================================== */
+.app-container {
+  position: relative;
+  width: 100vw;
+  height: calc(100vh - var(--header-height));
+  margin-top: var(--header-height);
+}
+
+/* 全面MAP */
+.fullscreen-map {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+/* MapLibre用の吹き出し・コントロール調整 */
+.maplibregl-popup-content {
+  border-radius: 12px !important;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35) !important;
+}
+
+.maplibregl-ctrl-top-right {
+  top: 76px !important; /* 上部ヘッダーと被らないように少し下げる */
+  right: 16px !important;
+}
+
+/* 左側のiPhone風チャットウィンドウ（浮遊感・ベゼル・角丸） */
+/* 左側のiPhone風モダンチャットウィンドウ */
+.floating-chat {
+  position: absolute;
+  top: 28px;
+  left: 32px;
+  width: 310px;
+  height: calc(100% - 56px);
+  max-height: 650px;
+  /* 単色黒ではなく、わずかなグラデーションで有機ELディスプレイ風の奥行きを表現 */
+  background: linear-gradient(180deg, #121215 0%, #09090b 100%);
+  
+  border-radius: 44px;
+  border: 6px solid #222226;
+  box-shadow: 
+    0 28px 60px rgba(0, 0, 0, 0.8),
+    0 10px 24px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.12);
+  
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  padding: 34px 16px 22px;
+  overflow: hidden;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
+}
+
+.floating-chat:hover {
+  transform: translateY(-4px);
+}
+
+/* Dynamic Island */
+.floating-chat::before {
+  content: "";
+  position: absolute;
+  top: 11px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 78px;
+  height: 19px;
+  background-color: #000000;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  z-index: 10;
+}
+
+/* ホームインジケーター */
+.floating-chat::after {
+  content: "";
+  position: absolute;
+  bottom: 7px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 96px;
+  height: 4px;
+  background-color: rgba(255, 255, 255, 0.25);
+  border-radius: 2px;
+}
+
+/* チャットヘッダー */
+.chat-header {
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 6px 4px 12px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.chat-title-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  background-color: var(--accent-red);
+  border-radius: 50%;
+  box-shadow: 0 0 8px var(--accent-red);
+}
+
+.chat-header h2 {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--text-white);
+}
+
+.chat-subtitle {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+}
+
+/* メッセージ表示エリア */
+.chat-window {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 4px 8px;
+}
+
+.chat-window::-webkit-scrollbar {
+  width: 3px;
+}
+.chat-window::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.15);
+  border-radius: 3px;
+}
+
+/* 吹き出し共通（モダンなタイポグラフィ） */
+.chat-message {
+  max-width: 86%;
+  padding: 11px 14px;
+  border-radius: 18px;
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  word-break: break-word;
+}
+
+.chat-message p {
+  margin: 0;
+}
+
+/* AI側の吹き出し（半透明ダーク＋極細ボーダー） */
+.chat-message.bot {
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  color: #e4e4e7;
+  align-self: flex-start;
+  border-bottom-left-radius: 5px;
+}
+
+/* ユーザー側の吹き出し（原色赤をやめ、上品なモノトーン反転スタイルに） */
+.chat-message.user {
+  background-color: #f4f4f5;
+  color: #09090b;
+  font-weight: 500;
+  align-self: flex-end;
+  border-bottom-right-radius: 5px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+/* 入力フォーム（カプセル一体型） */
+.chat-input-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 4px 4px 4px 14px;
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.chat-input-form:focus-within {
+  background-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.chat-input-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0;
+  background: transparent;
+  border: none;
+  color: var(--text-white);
+  font-family: var(--font-family);
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  outline: none;
+}
+
+.chat-input-form input::placeholder {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+/* 送信ボタン（丸型の洗練された矢印ボタン） */
+.chat-input-form button {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--text-white);
+  color: #09090b;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.chat-input-form button:hover {
+  background-color: var(--accent-red);
+  color: #ffffff;
+  transform: scale(1.05);
+}
+
+.chat-input-form button:active {
+  transform: scale(0.94);
+}
+
+/* ==========================================
+   6. スマホ画面用の自動調整（レスポンシブ）
+   ========================================== */
+@media (max-width: 640px) {
+  .floating-chat {
+    top: auto;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    height: 42%; /* スマホでは画面下半分に配置して上の地図を見やすくする */
+  }
+}
+/* 現在地を示す青いパルスマーカー */
+.current-location-marker {
+  width: 18px;
+  height: 18px;
+  background-color: #2563eb;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.35), 0 2px 6px rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+}

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Home - イガナビ</title>
+  <meta name="description" content="伊賀市の高校生が手掛ける観光用マップです。高校生ならではの情報が盛り込まれており、AIチャットを利用して最適なルートを生成することもできます！">
+  <link rel="icon" href="IMG/fabicon.jpg" type="image/x-icon">
+  <!-- モダンフォント (Inter & Noto Sans JP) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  
+  <!-- MapLibre GL JS（OpenFreeMap用のベクター地図ライブラリ） -->
+  <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+
+  <link rel="stylesheet" href="css/index.css">
+  <script src="script/index.js" defer></script>
+</head>
+<body>
+  <!-- 上部バー（黒帯＋アプリ名＋右端ハンバーガー） -->
+  <header class="header">
+    <h1 class="header-title">イガナビ</h1>
+
+    <button class="hamburger" id="js-hamburger" aria-label="メニューを開く">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </header>
+
+  <!-- スライドメニュー（添付1枚目の右側黒パネル） -->
+  <nav class="nav-menu" id="js-nav">
+    <ul class="nav-list">
+      <li><a href="index.html">HOME</a></li>
+      <li><a href="search.html">SEARCH</a></li>
+      <li><a href="column.html">COLUMN</a></li>
+      <li><a href="about.html">ABOUT</a></li>
+    </ul>
+  </nav>
+
+  <!-- 背景暗転オーバーレイ -->
+  <div class="overlay" id="js-overlay"></div>
+
+  <!-- メインエリア（画面全体） -->
+  <main class="app-container">
+    <!-- 1. 背景全面のMAP -->
+    <div id="map" class="fullscreen-map"></div>
+
+    <!-- 2. 左側に浮いている縦長AIチャットパネル -->
+    <aside class="floating-chat">
+      <div class="chat-header">
+        <div class="chat-title-group">
+          <span class="status-dot"></span>
+          <h2>IGA AI GUIDE</h2>
+        </div>
+        <span class="chat-subtitle">ルート＆スポット提案</span>
+      </div>
+      
+      <div class="chat-window" id="js-chat-window">
+        <div class="chat-message bot">
+          <p>伊賀のどこを巡りたい？<br>行きたい場所や気分、滞在時間を教えて。</p>
+        </div>
+      </div>
+
+      <form class="chat-input-form" id="js-chat-form">
+        <input type="text" id="js-chat-input" placeholder="例：忍者屋敷と美味しいランチ" autocomplete="off" required>
+        <button type="submit" aria-label="送信">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="19" x2="12" y2="5"></line>
+            <polyline points="5 12 12 5 19 12"></polyline>
+          </svg>
+        </button>
+      </form>
+    </aside>
+  </main>
+</body>
+</html>
