@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // スプレッドシートのGASウェブアプリURL
   const SPREADSHEET_API_URL = "https://script.google.com/macros/s/AKfycby4NkvWgaRJ4PsI9drI16RxOZhFFuTZotSUnptbiA6Nf1T96zPw7n1KYRdNmU5CMPKp/exec";
   let officialSpots = [];
+  let wantsRoute = false;
 
   // 起動時にスプレッドシートから最新のお店リストを取得
   async function loadSpreadsheetSpots() {
@@ -256,6 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
 ※ spots には、今回新たに提案するルート順に1〜4箇所の三重県伊賀市（または周辺）の正確な緯度(lat)・経度(lng)を入れてください。
 ※ 特定の場所を提案しない雑談や補足回答のときは spots を空配列 [] にしてください（地図のピンはそのまま維持されます）。
+※ ルートや道順を聞かれたときは、spotsを回る順番に並べてください。お店を知りたいだけのときは順番は気にしなくて大丈夫です。
 `;
 
   if (chatForm && chatInput && chatWindow) {
@@ -270,6 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const loadingMsg = addMessage('文脈を踏まえて考え中...', 'bot');
 
       try {
+        wantsRoute = /ルート|道順|行き方|回り方|巡|順番|コース|どう行|道のり/.test(userText);
         const aiData = await fetchGeminiWithMapData(userText);
         loadingMsg.innerHTML = formatText(aiData.reply);
 
@@ -486,6 +489,26 @@ document.addEventListener('DOMContentLoaded', () => {
       : spotCoordinates;
     const oldBadge = document.getElementById('js-route-info');
     if (oldBadge) oldBadge.style.display = 'none';
+
+    // 道のり・ルートを聞かれたときだけ線でつなぐ
+    if (wantsRoute && routePoints.length >= 2) {
+      try {
+        const coordString = routePoints.map(c => `${c[0]},${c[1]}`).join(';');
+        const footUrl = `https://routing.openstreetmap.de/routed-foot/route/v1/foot/${coordString}?overview=full&geometries=geojson`;
+        const routeData = await (await fetch(footUrl)).json();
+        if (routeData.code === 'Ok' && routeData.routes?.length) {
+          const route = routeData.routes[0];
+          map.addSource('route-source', { type: 'geojson', data: { type: 'Feature', geometry: route.geometry } });
+          map.addLayer({ id: 'route-line', type: 'line', source: 'route-source',
+            layout: { 'line-join': 'round', 'line-cap': 'round' },
+            paint: { 'line-color': '#e11d48', 'line-width': 5, 'line-opacity': 0.9 } });
+          if (oldBadge) {
+            oldBadge.textContent = `🚶 徒歩 約${(route.distance/1000).toFixed(1)}km・約${Math.max(1, Math.round(route.duration/60))}分`;
+            oldBadge.style.display = 'block';
+          }
+        }
+      } catch (err) { console.warn('ルート取得失敗:', err); }
+    }
 
     // 4. 現在地とすべてのスポットが画面に収まるようにカメラを移動
     if (routePoints.length === 1) {
