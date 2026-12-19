@@ -279,6 +279,20 @@ document.addEventListener('DOMContentLoaded', () => {
         // スポットが返ってきたときだけ地図を更新（空配列なら前のピンを残す）
         if (aiData.spots && aiData.spots.length > 0 && map) {
           await updateMapWithSpots(aiData.spots);
+          aiData.spots.forEach((spot, i) => {
+            const official = officialSpots.find(o => o.name === spot.name);
+            const card = document.createElement('div');
+            card.className = 'spot-card';
+            const title = document.createElement('h4');
+            title.textContent = `${i + 1}. ${spot.name}`;
+            const desc = document.createElement('p');
+            desc.textContent = (official && official.highlight) || spot.comment || '';
+            const link = document.createElement('a');
+            link.href = `spot.html?name=${encodeURIComponent(spot.name)}`;
+            link.textContent = '詳細・口コミコラムを見る →';
+            card.append(title, desc, link);
+            chatWindow.appendChild(card);
+          });
         }
       } catch (error) {
         console.error('Gemini API詳細エラー:', error);
@@ -534,9 +548,7 @@ document.addEventListener('DOMContentLoaded', () => {
         currentMarkers.push(marker);
 
         // 1つ目のピンは吹き出しを自動で開く
-        if (index === 0) {
-          setTimeout(() => marker.togglePopup(), 700);
-        }
+
       }
     });
 
