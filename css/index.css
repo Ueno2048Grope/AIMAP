@@ -426,3 +426,22 @@ html, body {
   box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.35), 0 2px 6px rgba(0, 0, 0, 0.5);
   cursor: pointer;
 }
+/* 小さめの番号ピン */
+.custom-pin {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: #e11d48; color: #fff; font-size: 13px; font-weight: bold;
+  display: flex; align-items: center; justify-content: center;
+  border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.4);
+  cursor: pointer;
+}
+/* チャット側のスポットカード */
+.spot-card {
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15);
+  border-radius: 14px; padding: 12px 14px; margin: 8px 0; color: #fff;
+}
+.spot-card h4 { margin: 0 0 6px; font-size: 15px; }
+.spot-card p { margin: 0 0 10px; font-size: 13px; line-height: 1.6; color: #ddd; }
+.spot-card a {
+  display: inline-block; background: #e11d48; color: #fff; text-decoration: none;
+  font-size: 12px; font-weight: bold; padding: 6px 12px; border-radius: 999px;
+}
